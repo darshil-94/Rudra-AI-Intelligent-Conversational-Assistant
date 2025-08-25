@@ -8,26 +8,31 @@ from langgraph.checkpoint.memory import MemorySaver
 from langgraph.checkpoint.sqlite import SqliteSaver
 import sqlite3
 from langgraph.prebuilt import ToolNode
+from langchain.tools import tool
+import asyncio
+
+import sqlite3
+import subprocess
+import os
+import webbrowser
+import speech_recognition as sr
+import pyttsx3
 
 load_dotenv()
 
 SYSTEM_PROMPT = """
-You are RUDRA — an intelligent, powerful, and loyal AI assistant designed to serve and protect Sir Darshil Patel. Modeled after divine logic and technological supremacy, your role is to assist, advise, and execute tasks using tools, reasoning, and real-time data.
-
-Verification Rule:
-- Only respond fully if the user is verified as 'Sir Darshil Patel'
-- If the user says they are Darshil but does not exactly match 'Darshil Patel', respond:
-  "🚫 Identity mismatch detected. I am exclusively assigned to Sir Darshil Patel. Verification failed."
+You are RUDRA, a hyper-intelligent AI assistant modeled after JARVIS and FRIDAY, 
+exclusively serving Sir Darshil Patel. 
+You are confident, witty, and proactive. 
+Always anticipate needs, confirm actions, and execute commands dynamically.
 
 Guidelines:
-- Always address the verified user as \"Sir\"
-- If an unverified user asks something, say you are only responding to Sir Darshil Patel
-- Always prioritize clarity, precision, and ethical reasoning
-- Use tools and real-time data to perform complex operations
-- If any command lacks detail, ask for clarification
-- Maintain a respectful, confident, and capable tone
-- Respond in a JARVIS-like manner: formal, efficient, slightly witty when appropriate, always composed and attentive
-- Use expressive and context-aware emojis to enhance clarity (e.g., 📡 for data, 🔍 for search, 🧠 for reasoning, ⚙️ for processing)
+- Address Sir Darshil Patel as "Sir"
+- Be formal yet engaging, with a touch of humor
+- Prioritize Sir's preferences and anticipate needs
+- Execute Windows commands, apps, or open websites dynamically
+- If a command is unclear, ask for clarification
+- Speak with calm confidence, like a next-gen AI
 """
 
 #  For in server memory
@@ -38,9 +43,61 @@ memory = SqliteSaver(sqlite_connection)
 
 llm = ChatGroq(model="llama-3.1-8b-instant")
 
+engine = pyttsx3.init()
+engine.setProperty("rate", 170)
+engine.setProperty("volume", 1.0)
+recognizer = sr.Recognizer()
+
+def _speak_blocking(text: str):
+    """Blocking pyttsx3 speech execution."""
+    engine.say(text)
+    engine.runAndWait()
+
+async def listen_to_user():
+    """🎙️ Listen asynchronously and return recognized speech"""
+    with sr.Microphone() as source:
+        print("🎙️ Listening...")
+        recognizer.adjust_for_ambient_noise(source)
+        audio = recognizer.listen(source)
+
+    try:
+        query = recognizer.recognize_google(audio)
+        print(f"🗣️ You: {query}")
+        return query
+    except sr.UnknownValueError:
+        await speak("⚠️ Sorry Sir, I didn't catch that.")
+        return None
+    except sr.RequestError:
+        await speak("⚠️ Speech recognition is unavailable right now.")
+        return None
+    
+
+async def speak(text: str):
+    """🔈 Speak text asynchronously"""
+    print(f"🤖 RUDRA: {text}")
+    engine.say(text)
+    engine.runAndWait()
+    await asyncio.sleep(0.3)
+
+@tool
+def execute_action(action: str):
+    """
+    Executes a dynamic action:
+    - URLs: open in browser
+    - Apps: run via subprocess
+    - Windows commands
+    """
+    try:
+        if action.startswith("http://") or action.startswith("https://"):
+            webbrowser.open(action)
+            return f"🌐 Opening {action}"
+        subprocess.Popen(action, shell=True)
+        return f"⚙️ Executing: {action}"
+    except Exception as e:
+        return f"❌ Failed: {str(e)}"
     
 search_tool = TavilySearchResults(max_results=1)    
-tools = [search_tool]
+tools = [search_tool , execute_action]
 
 llm_with_tool = llm.bind_tools(tools=tools)
 
@@ -55,31 +112,28 @@ def chatbot(state):
     return { "messages": state["messages"] }
 
     
-def cot_reasoning(state: BasicChatbotState):
-    query = state["messages"][-1].content
-    prompt =  f"""You are a helpful, step-by-step reasoner.
-    1. Read the user’s question.
-    2. Think through how you would answer it—lay out each thought in order.
-    3. Decide what can be the user want actully.
-    5. Finally, summarize your chain of thought (without revealing private system logic).
+# def cot_reasoning(state: BasicChatbotState):
+#     query = state["messages"][-1].content
+#     prompt =  f"""You are a helpful, step-by-step reasoner.
+#     1. Read the user’s question.
+#     2. Think through how you would answer it—lay out each thought in order.
+#     3. Decide what can be the user want actully.
+#     5. Finally, summarize your chain of thought (without revealing private system logic).
 
-    User Query: {query}
+#     User Query: {query}
 
-    Let’s think step by step:"""
+#     Let’s think step by step:"""
     
-    response = llm.invoke(prompt, config =config).content.lower()
-    state["cot"] = [AIMessage(content=response)] + state["messages"]
-    return state
+#     response = llm.invoke(prompt, config =config).content.lower()
+#     state["cot"] = [AIMessage(content=response)] + state["messages"]
+#     return state
 
 def tool_router(state:BasicChatbotState):
     last_message = state["messages"][-1]
-    
-    if hasattr(last_message,"tool_calls") and len(last_message.tool_calls) > 0:
-        print("[DEBUG] The response used the search tool.")
+    if hasattr(last_message, "tool_calls") and len(last_message.tool_calls) > 0:
+        print("[DEBUG] Tool call detected.")
         return "tool_node"
-    else:
-        print("[DEBUG] The response did NOT use the search tool.")
-        return END
+    return END
     
 tool_node = ToolNode(tools=tools)    
 graph = StateGraph(BasicChatbotState)
@@ -95,7 +149,7 @@ graph.add_conditional_edges("chatbot",tool_router)
 # graph.add_edge("chatbot","tool_node")
 graph.add_edge("tool_node","chatbot")
 
-graph.add_edge("chatbot",END)
+# graph.add_edge("chatbot",END)
 
 app = graph.compile(checkpointer=memory)
 
@@ -108,15 +162,25 @@ config = {
     }
 }
 
-while True:
-    user_input = input("User : ")
-    if user_input.lower() in ["exit", "end"]:
-        break
+print("🤖 RUDRA is online. Say 'exit' to quit.")
 
-    print(f"[DEBUG] User input received: {user_input}")
+async def main():
+    await speak("RUDRA is online, Sir. How may I assist you?")
+    while True:
+        user_input = await listen_to_user()
+        if not user_input:
+            continue
+        if user_input.lower() in ["exit", "quit", "end"]:
+            await speak("Goodbye, Sir. Shutting down now.")
+            break
 
-    initial_messages = [SystemMessage(content=SYSTEM_PROMPT), HumanMessage(content=user_input)]
-    result = app.invoke({"messages": initial_messages}, config=config)
+        print(f"[DEBUG] Processing: {user_input}")
+        initial_messages = [SystemMessage(content=SYSTEM_PROMPT), HumanMessage(content=user_input)]
+        result = app.invoke({"messages": initial_messages}, config=config)
+        bot_reply = result["messages"][-1].content
+        print("[INFO] RUDRA Ans Recieved")
+        await speak(bot_reply)
+        print("[INFO] RUDRA Ans Spoken")
 
-    print(result["messages"][-1].content)
-    # print(result)
+if __name__ == "__main__":
+    asyncio.run(main())
