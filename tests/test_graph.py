@@ -1,0 +1,85 @@
+"""Tests for LangGraph nodes, routing, and SQLite state persistence."""
+
+import sqlite3
+
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
+from langgraph.checkpoint.sqlite import SqliteSaver
+
+from app.agent import graph as graph_module
+from app.agent import nodes
+from app.schemas.chat import Citation, SearchPlan
+
+
+class _FakeStructuredLLM:
+    def __init__(self, plan: SearchPlan):
+        self._plan = plan
+
+    def invoke(self, messages):
+        return self._plan
+
+
+class _FakeLLM:
+    def __init__(self, plan: SearchPlan, reply_text: str):
+        self._plan = plan
+        self._reply_text = reply_text
+
+    def with_structured_output(self, schema):
+        return _FakeStructuredLLM(self._plan)
+
+    def invoke(self, messages):
+        return AIMessage(content=self._reply_text)
+
+
+def test_graph_with_web_search_and_citations(monkeypatch):
+    fake_llm = _FakeLLM(
+        plan=SearchPlan(needs_search=True, search_queries=["nvidia nim"]),
+        reply_text="NVIDIA NIM accelerates inference [1].",
+    )
+    monkeypatch.setattr(nodes, "get_nvidia_llm", lambda: fake_llm)
+    monkeypatch.setattr(
+        nodes,
+        "search_web_sources",
+        lambda queries: [
+            Citation(
+                index=1,
+                title="NVIDIA NIM Docs",
+                url="https://developer.nvidia.com/nim",
+                snippet="Optimized inference microservices.",
+            )
+        ],
+    )
+
+    conn = sqlite3.connect(":memory:", check_same_thread=False)
+    compiled = graph_module.build_rudra_graph(checkpointer=SqliteSaver(conn))
+    config = {"configurable": {"thread_id": "test-thread-1"}}
+
+    result = compiled.invoke({"messages": [HumanMessage(content="Tell me about NVIDIA NIM")]}, config=config)
+
+    assert result["used_web_search"] is True
+    assert len(result["citations"]) == 1
+    assert "[1]" in result["messages"][-1].content
+    # Ensure SystemMessage is not persisted into checkpointed messages
+    assert all(not isinstance(m, SystemMessage) for m in result["messages"])
+
+
+def test_graph_direct_route_skips_search(monkeypatch):
+    fake_llm = _FakeLLM(
+        plan=SearchPlan(needs_search=False, search_queries=[]),
+        reply_text="Hello! How can I help you today?",
+    )
+    monkeypatch.setattr(nodes, "get_nvidia_llm", lambda: fake_llm)
+
+    def fail_if_called(queries):
+        raise AssertionError("search_web_sources should not be called when needs_search=False")
+
+    monkeypatch.setattr(nodes, "search_web_sources", fail_if_called)
+
+    conn = sqlite3.connect(":memory:", check_same_thread=False)
+    compiled = graph_module.build_rudra_graph(checkpointer=SqliteSaver(conn))
+    config = {"configurable": {"thread_id": "test-thread-2"}}
+
+    result = compiled.invoke({"messages": [HumanMessage(content="Hi!")]}, config=config)
+
+    assert result["used_web_search"] is False
+    assert result["citations"] == []
+    assert result["messages"][-1].content == "Hello! How can I help you today?"
