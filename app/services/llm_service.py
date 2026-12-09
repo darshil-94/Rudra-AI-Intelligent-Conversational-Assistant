@@ -25,6 +25,4 @@ def get_nvidia_llm() -> ChatNVIDIA:
         api_key=settings.NVIDIA_API_KEY,
         temperature=settings.LLM_TEMPERATURE,
         max_tokens=settings.LLM_MAX_TOKENS,
-        timeout=settings.LLM_TIMEOUT_SECONDS,
-        max_retries=settings.LLM_MAX_RETRIES,
     )

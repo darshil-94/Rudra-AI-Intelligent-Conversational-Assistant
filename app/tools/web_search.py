@@ -69,7 +69,12 @@ def _run_ddg_query(
 ) -> list[dict[str, Any]]:
     """Run a single DuckDuckGo text search."""
     with DDGS(timeout=timeout) as ddgs:
-        results = ddgs.text(query, region=region, max_results=max_results)
+        results = ddgs.text(
+            query,
+            region=region,
+            backend="duckduckgo",
+            max_results=max_results,
+        )
         return list(results) if results else []
 
 

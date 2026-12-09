@@ -50,16 +50,11 @@ def query_planner_node(state: AgentState) -> dict:
     ]
 
     try:
-        structured_llm = llm.with_structured_output(SearchPlan)
-        plan: SearchPlan = structured_llm.invoke(planner_messages)
+        raw_reply = llm.invoke(planner_messages)
+        plan = _parse_planner_fallback(str(raw_reply.content), user_query)
     except Exception as exc:
-        logger.warning("Structured planner fallback triggered: %s", exc)
-        try:
-            raw_reply = llm.invoke(planner_messages)
-            plan = _parse_planner_fallback(str(raw_reply.content), user_query)
-        except Exception as inner_exc:
-            logger.error("Planner invocation failed, defaulting to search: %s", inner_exc)
-            plan = SearchPlan(needs_search=True, search_queries=[user_query])
+        logger.warning("Planner invocation failed, defaulting to search: %s", exc)
+        plan = SearchPlan(needs_search=True, search_queries=[user_query])
 
     queries = plan.search_queries[:2] if plan.needs_search else []
     if plan.needs_search and not queries:

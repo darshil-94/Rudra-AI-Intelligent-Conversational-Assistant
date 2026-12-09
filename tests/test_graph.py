@@ -10,23 +10,16 @@ from app.agent import nodes
 from app.schemas.chat import Citation, SearchPlan
 
 
-class _FakeStructuredLLM:
-    def __init__(self, plan: SearchPlan):
-        self._plan = plan
-
-    def invoke(self, messages):
-        return self._plan
-
-
 class _FakeLLM:
     def __init__(self, plan: SearchPlan, reply_text: str):
         self._plan = plan
         self._reply_text = reply_text
-
-    def with_structured_output(self, schema):
-        return _FakeStructuredLLM(self._plan)
+        self._calls = 0
 
     def invoke(self, messages):
+        self._calls += 1
+        if self._calls == 1:
+            return AIMessage(content=self._plan.model_dump_json())
         return AIMessage(content=self._reply_text)
 
 
