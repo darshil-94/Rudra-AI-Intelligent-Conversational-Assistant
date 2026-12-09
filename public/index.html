@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rudra AI — Perplexity-Style Research Assistant</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <h1>Rudra AI</h1>
+        <span class="badge">LangGraph + NVIDIA + Web Search</span>
+      </div>
+      <div class="topbar-actions">
+        <button id="new-thread-btn" class="btn-secondary" type="button">+ New Thread</button>
+      </div>
+    </header>
+
+    <main id="chat-container" class="chat-container">
+      <section id="empty-state" class="empty-state">
+        <h2>Ask anything. Get citation-backed answers.</h2>
+        <p>Powered by LangGraph orchestration, LangChain NVIDIA, and real-time web search.</p>
+        <div class="suggestions">
+          <button class="suggestion-chip" type="button">What are the latest LangGraph features for stateful AI agents?</button>
+          <button class="suggestion-chip" type="button">Compare FastAPI vs Flask for production AI microservices</button>
+          <button class="suggestion-chip" type="button">Explain how NVIDIA NIM accelerates LLM inference</button>
+        </div>
+      </section>
+      <div id="messages-list" class="messages-list"></div>
+    </main>
+
+    <footer class="composer-wrap">
+      <form id="chat-form" class="composer">
+        <input
+          id="query-input"
+          type="text"
+          placeholder="Ask a question or follow up..."
+          autocomplete="off"
+          required
+        />
+        <button id="send-btn" class="btn-primary" type="submit">Ask</button>
+      </form>
+      <div class="composer-meta">
+        <span id="thread-label">Thread: default</span>
+        <span>Free DuckDuckGo Web Search • SQLite Checkpointed</span>
+      </div>
+    </footer>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
