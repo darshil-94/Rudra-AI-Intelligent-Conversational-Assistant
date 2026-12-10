@@ -9,19 +9,13 @@ const sendBtn = document.getElementById("send-btn");
 const messagesList = document.getElementById("messages-list");
 const emptyState = document.getElementById("empty-state");
 const newThreadBtn = document.getElementById("new-thread-btn");
-const threadLabel = document.getElementById("thread-label");
 const statusDot = document.getElementById("status-dot");
 const statusText = document.getElementById("status-text");
 
 let threadId = createThreadId();
-updateThreadLabel();
 
 function createThreadId() {
   return `thread-${Date.now()}`;
-}
-
-function updateThreadLabel() {
-  threadLabel.textContent = `Thread: ${threadId.slice(-8)}`;
 }
 
 function setWidgetOpen(isOpen) {
@@ -205,7 +199,6 @@ form.addEventListener("submit", (e) => {
 
 newThreadBtn.addEventListener("click", () => {
   threadId = createThreadId();
-  updateThreadLabel();
   messagesList.innerHTML = "";
   emptyState.style.display = "block";
   input.focus();
