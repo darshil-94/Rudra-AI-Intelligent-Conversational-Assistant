@@ -130,8 +130,19 @@ function renderAssistantMessage(card, data) {
     sourcesHtml = `<div class="sources-row">${pills}</div>`;
   }
 
-  let followUpsHtml = "";
+  card.innerHTML = `
+    <div class="msg-meta">
+      <span class="msg-role">Rudra</span>
+      ${searchBadge}
+    </div>
+    ${sourcesHtml}
+    <div class="answer-body">${formatAnswer(data.answer, data.citations)}</div>
+  `;
+
   if (data.follow_up_questions && data.follow_up_questions.length > 0) {
+    const followUpsEl = document.createElement("div");
+    followUpsEl.className = "followups-wrap";
+
     const chips = data.follow_up_questions
       .slice(0, 3)
       .map(
@@ -142,31 +153,24 @@ function renderAssistantMessage(card, data) {
         </button>`
       )
       .join("");
-    followUpsHtml = `
-      <div class="followups-wrap">
-        <div class="followups-label">Related questions</div>
-        <div class="followups-list">${chips}</div>
-      </div>`;
-  }
 
-  card.innerHTML = `
-    <div class="msg-meta">
-      <span class="msg-role">Rudra</span>
-      ${searchBadge}
-    </div>
-    ${sourcesHtml}
-    <div class="answer-body">${formatAnswer(data.answer, data.citations)}</div>
-    ${followUpsHtml}
-  `;
+    followUpsEl.innerHTML = `
+      <div class="followups-label">Related questions</div>
+      <div class="followups-list">${chips}</div>
+    `;
 
-  card.querySelectorAll(".followup-chip").forEach((chip) => {
-    chip.addEventListener("click", () => {
-      const q = chip.dataset.question || "";
-      if (q) sendQuery(q);
+    followUpsEl.querySelectorAll(".followup-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const q = chip.dataset.question || "";
+        if (q) sendQuery(q);
+      });
     });
-  });
 
-  card.scrollIntoView({ behavior: "smooth", block: "end" });
+    card.insertAdjacentElement("afterend", followUpsEl);
+    followUpsEl.scrollIntoView({ behavior: "smooth", block: "end" });
+  } else {
+    card.scrollIntoView({ behavior: "smooth", block: "end" });
+  }
 }
 
 async function sendQuery(queryText) {

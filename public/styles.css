@@ -569,11 +569,10 @@ body {
   margin: 0 1px;
 }
 
-/* Clickable follow-up suggestions */
+/* Clickable follow-up suggestions (outside answer card) */
 .followups-wrap {
-  margin-top: 10px;
-  padding-top: 9px;
-  border-top: 1px solid var(--border);
+  margin-top: -4px;
+  padding: 2px 0 4px;
 }
 
 .followups-label {
@@ -582,35 +581,38 @@ body {
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--subtle);
-  margin-bottom: 6px;
+  margin-bottom: 7px;
+  padding-left: 2px;
 }
 
 .followups-list {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 7px;
 }
 
 .followup-chip {
   width: 100%;
   display: flex;
-  align-items: flex-start;
-  gap: 6px;
+  align-items: center;
+  gap: 8px;
   text-align: left;
   background: var(--surface);
   color: var(--text);
   border: 1px solid var(--border);
-  border-radius: 9px;
-  padding: 6px 9px;
-  font-size: 0.76rem;
-  line-height: 1.35;
+  border-radius: 14px;
+  padding: 9px 12px;
+  font-size: 0.78rem;
+  line-height: 1.4;
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  transition: border-color 0.15s, background 0.15s, transform 0.12s;
 }
 
 .followup-chip:hover {
   border-color: var(--accent);
-  background: #e0f2fe;
+  background: #f0f9ff;
+  transform: translateY(-1px);
 }
 
 .followup-arrow {
