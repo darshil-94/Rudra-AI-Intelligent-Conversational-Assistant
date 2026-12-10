@@ -52,7 +52,10 @@ class SynthesizedResponse(BaseModel):
     follow_up_questions: list[str] = Field(
         default_factory=list,
         max_length=3,
-        description="3 concise, relevant follow-up questions the user can ask next.",
+        description=(
+            "3 concise, relevant follow-up questions written from the USER's perspective "
+            "to ask the assistant next (never questions directed back at the user)."
+        ),
     )
 
 
