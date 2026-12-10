@@ -3,26 +3,88 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rudra AI — Assistant Widget</title>
+  <title>Rudra — Intelligent Conversational Assistant</title>
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
-  <main class="page-backdrop">
-    <div class="backdrop-card">
-      <div class="backdrop-pill">LangGraph • NVIDIA • DuckDuckGo</div>
-      <h1>Rudra AI</h1>
-      <p>Citation-backed conversational assistant widget.</p>
-      <button id="backdrop-open-btn" class="backdrop-cta" type="button">
-        Open Assistant
-      </button>
-    </div>
+  <main class="page-shell">
+    <section class="hero">
+      <span class="hero-pill">Intelligent Conversational Assistant</span>
+      <h1>Rudra</h1>
+      <p class="hero-subtitle">
+        A focused research and conversation assistant that delivers clear,
+        citation-backed answers with multi-turn memory.
+      </p>
+      <div class="hero-actions">
+        <button id="backdrop-open-btn" class="hero-cta" type="button">
+          Open Assistant
+        </button>
+      </div>
+    </section>
+
+    <section class="info-section" aria-labelledby="what-heading">
+      <h2 id="what-heading">What Rudra Can Do</h2>
+      <div class="info-grid">
+        <article class="info-card">
+          <h3>Live Web Research</h3>
+          <p>
+            Searches multiple related angles automatically when your question
+            needs current facts, documentation, or recent updates.
+          </p>
+        </article>
+        <article class="info-card">
+          <h3>Citation-Backed Answers</h3>
+          <p>
+            Grounds responses with numbered inline citations and clickable
+            source links so you can verify every claim directly.
+          </p>
+        </article>
+        <article class="info-card">
+          <h3>Context-Aware Follow-Ups</h3>
+          <p>
+            Keeps track of your active thread so you can ask follow-up
+            questions, refine answers, or request summaries naturally.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section class="info-section" aria-labelledby="how-heading">
+      <h2 id="how-heading">How It Works</h2>
+      <div class="steps-grid">
+        <article class="step-card">
+          <span class="step-num">01</span>
+          <h3>Understands Intent</h3>
+          <p>
+            Evaluates whether your prompt can be answered directly from
+            conversation context or requires live web lookup.
+          </p>
+        </article>
+        <article class="step-card">
+          <span class="step-num">02</span>
+          <h3>Gathers Sources</h3>
+          <p>
+            Runs related search queries and deduplicates the most relevant
+            pages into numbered references.
+          </p>
+        </article>
+        <article class="step-card">
+          <span class="step-num">03</span>
+          <h3>Synthesizes Clearly</h3>
+          <p>
+            Produces a concise, structured answer with inline citations linked
+            straight to the retrieved sources.
+          </p>
+        </article>
+      </div>
+    </section>
   </main>
 
   <button
     id="widget-launcher"
     class="widget-launcher is-hidden"
     type="button"
-    aria-label="Open Rudra AI Assistant"
+    aria-label="Open Rudra Assistant"
     aria-expanded="true"
   >
     <span class="launcher-dot" aria-hidden="true"></span>
@@ -33,14 +95,14 @@
     id="rudra-widget"
     class="widget-shell is-open"
     role="dialog"
-    aria-label="Rudra AI Assistant"
+    aria-label="Rudra — Intelligent Conversational Assistant"
   >
     <header class="widget-header">
       <div class="widget-brand">
         <span id="status-dot" class="status-dot" title="Checking status..."></span>
         <div class="widget-title-group">
-          <h2>Rudra AI</h2>
-          <span id="status-text" class="widget-subtitle">Connecting...</span>
+          <h2>Rudra</h2>
+          <span id="status-text" class="widget-subtitle">Intelligent Conversational Assistant</span>
         </div>
       </div>
       <div class="widget-actions">
@@ -61,13 +123,13 @@
 
     <div id="chat-container" class="widget-body">
       <div id="empty-state" class="empty-state">
-        <div class="empty-badge">Real-time Web Search + Citations</div>
+        <div class="empty-badge">Real-time Research &amp; Citations</div>
         <h3>How can I help?</h3>
         <p>Ask anything for concise, source-grounded answers.</p>
         <div class="suggestions">
-          <button class="suggestion-chip" type="button">Latest LangGraph features for stateful agents</button>
-          <button class="suggestion-chip" type="button">FastAPI vs Flask for AI microservices</button>
-          <button class="suggestion-chip" type="button">How NVIDIA NIM accelerates inference</button>
+          <button class="suggestion-chip" type="button">Summarize recent AI agent trends</button>
+          <button class="suggestion-chip" type="button">Compare FastAPI vs Flask for APIs</button>
+          <button class="suggestion-chip" type="button">How does retrieval-augmented generation work?</button>
         </div>
       </div>
       <div id="messages-list" class="messages-list"></div>
@@ -91,7 +153,7 @@
       </form>
       <div class="composer-meta">
         <span id="thread-label">Thread: default</span>
-        <span>Web Search • Checkpointed</span>
+        <span>Web Search • Thread Memory</span>
       </div>
     </footer>
   </section>

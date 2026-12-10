@@ -102,7 +102,7 @@ function appendAssistantLoading() {
   const card = document.createElement("div");
   card.className = "msg assistant";
   card.innerHTML = `
-    <div class="msg-meta"><span class="msg-role">Rudra AI</span></div>
+    <div class="msg-meta"><span class="msg-role">Rudra</span></div>
     <div class="typing-row">
       <span class="typing-dots" aria-hidden="true">
         <span></span><span></span><span></span>
@@ -138,7 +138,7 @@ function renderAssistantMessage(card, data) {
 
   card.innerHTML = `
     <div class="msg-meta">
-      <span class="msg-role">Rudra AI</span>
+      <span class="msg-role">Rudra</span>
       ${searchBadge}
     </div>
     ${sourcesHtml}
@@ -171,7 +171,7 @@ async function sendQuery(queryText) {
   } catch (err) {
     loadingCard.classList.add("is-error");
     loadingCard.innerHTML = `
-      <div class="msg-meta"><span class="msg-role">Rudra AI</span></div>
+      <div class="msg-meta"><span class="msg-role">Rudra</span></div>
       <div class="answer-body"><p>Error: ${escapeHtml(err.message)}</p></div>
     `;
   } finally {
@@ -185,13 +185,12 @@ async function checkHealth() {
     const res = await fetch("/health");
     if (!res.ok) throw new Error("Health check failed");
     const data = await res.json();
-    const modelShort = (data.model || "NVIDIA").split("/").pop();
     if (data.nvidia_configured) {
       statusDot.classList.add("is-ok");
-      statusText.textContent = `Online • ${modelShort}`;
+      statusText.textContent = "Intelligent Conversational Assistant • Ready";
     } else {
       statusDot.classList.add("is-warn");
-      statusText.textContent = "NVIDIA key not configured";
+      statusText.textContent = "Setup required";
     }
   } catch {
     statusDot.classList.add("is-warn");
