@@ -14,4 +14,3 @@ class AgentState(TypedDict):
     citations: list[dict]
     used_web_search: bool
     follow_up_questions: list[str]
-    blocked_reason: str
