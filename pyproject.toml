@@ -1,3 +1,21 @@
+[project]
+name = "rudra-ai-assistant"
+version = "0.1.0"
+description = "Rudra — Intelligent Conversational Assistant"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn>=0.32.0",
+    "pydantic>=2.9.0",
+    "pydantic-settings>=2.6.0",
+    "langchain-core>=0.3.0",
+    "langchain-nvidia-ai-endpoints>=0.3.0",
+    "langgraph>=0.2.50",
+    "langgraph-checkpoint-sqlite>=2.0.0",
+    "ddgs>=7.0.0",
+    "python-dotenv>=1.0.1",
+]
+
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
