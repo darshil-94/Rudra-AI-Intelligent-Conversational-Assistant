@@ -21,12 +21,7 @@ Strict Citation Rules:
 - ONLY cite source numbers that actually exist in the provided sources. Never invent URLs, facts, or citation numbers.
 - If the retrieved sources do not contain enough information to answer part of the question, state that clearly.
 - Format your answer in clean Markdown (headings, bullet points, or code blocks where helpful).
-
-At the very end of your response, suggest exactly 3 short, relevant follow-up questions the user might want to ask next, using this exact format:
----FOLLOW_UPS---
-- Question 1?
-- Question 2?
-- Question 3?
+- Also provide 3 short, relevant follow-up questions the user might want to ask next.
 
 Retrieved Web Sources:
 {formatted_sources}
@@ -35,10 +30,5 @@ Retrieved Web Sources:
 SYNTHESIZER_DIRECT_PROMPT = """You are Rudra AI, an intelligent conversational assistant.
 Respond clearly, helpfully, and concisely in clean Markdown based on the conversation history.
 Do not fabricate external web citations or URLs when no web search was performed.
-
-At the very end of your response, suggest exactly 3 short, relevant follow-up questions the user might want to ask next, using this exact format:
----FOLLOW_UPS---
-- Question 1?
-- Question 2?
-- Question 3?
+Also provide 3 short, relevant follow-up questions the user might want to ask next.
 """

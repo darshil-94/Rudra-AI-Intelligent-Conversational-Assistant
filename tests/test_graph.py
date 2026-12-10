@@ -7,7 +7,7 @@ from langgraph.checkpoint.sqlite import SqliteSaver
 
 from app.agent import graph as graph_module
 from app.agent import nodes
-from app.schemas.chat import Citation, SearchPlan
+from app.schemas.chat import Citation, SearchPlan, SynthesizedResponse
 
 
 class _FakeLLM:
@@ -76,3 +76,39 @@ def test_graph_direct_route_skips_search(monkeypatch):
     assert result["used_web_search"] is False
     assert result["citations"] == []
     assert result["messages"][-1].content == "Hello! How can I help you today?"
+
+
+class _StructuredFakeLLM(_FakeLLM):
+    def __init__(self, plan: SearchPlan, synthesized: SynthesizedResponse):
+        super().__init__(plan=plan, reply_text=synthesized.answer)
+        self._synthesized = synthesized
+
+    def with_structured_output(self, schema):
+        class _Runnable:
+            def __init__(self, output):
+                self._output = output
+
+            def invoke(self, messages):
+                return self._output
+
+        return _Runnable(self._synthesized)
+
+
+def test_graph_structured_output_follow_ups(monkeypatch):
+    fake_llm = _StructuredFakeLLM(
+        plan=SearchPlan(needs_search=False, search_queries=[]),
+        synthesized=SynthesizedResponse(
+            answer="Here is a clear answer.",
+            follow_up_questions=["Q1?", "Q2?", "Q3?"],
+        ),
+    )
+    monkeypatch.setattr(nodes, "get_nvidia_llm", lambda: fake_llm)
+
+    conn = sqlite3.connect(":memory:", check_same_thread=False)
+    compiled = graph_module.build_rudra_graph(checkpointer=SqliteSaver(conn))
+    config = {"configurable": {"thread_id": "test-thread-structured"}}
+
+    result = compiled.invoke({"messages": [HumanMessage(content="Explain X")]}, config=config)
+
+    assert result["messages"][-1].content == "Here is a clear answer."
+    assert result["follow_up_questions"] == ["Q1?", "Q2?", "Q3?"]

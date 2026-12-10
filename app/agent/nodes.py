@@ -14,7 +14,7 @@ from app.prompts.system_prompts import (
     SYNTHESIZER_DIRECT_PROMPT,
     SYNTHESIZER_WITH_SOURCES_PROMPT,
 )
-from app.schemas.chat import Citation, SearchPlan
+from app.schemas.chat import Citation, SearchPlan, SynthesizedResponse
 from app.services.llm_service import get_nvidia_llm
 from app.tools.web_search import format_citations_for_prompt, search_web_sources
 
@@ -92,25 +92,8 @@ def web_search_node(state: AgentState) -> dict:
     }
 
 
-def _extract_follow_ups(raw_text: str) -> tuple[str, list[str]]:
-    """Split optional ---FOLLOW_UPS--- section from the synthesized Markdown answer."""
-    parts = re.split(r"\n?---FOLLOW_UPS---\s*\n?", raw_text, maxsplit=1, flags=re.IGNORECASE)
-    answer = parts[0].strip()
-    if len(parts) < 2:
-        return answer, []
-
-    questions: list[str] = []
-    for line in parts[1].splitlines():
-        cleaned = re.sub(r"^[-*\d.)\s]+", "", line).strip()
-        if cleaned:
-            questions.append(cleaned)
-        if len(questions) >= 3:
-            break
-    return answer, questions
-
-
 def synthesize_node(state: AgentState) -> dict:
-    """Generate grounded, citation-rich Markdown response using ChatNVIDIA."""
+    """Generate grounded, citation-rich Markdown response and follow-ups via structured output."""
     llm = get_nvidia_llm()
     raw_citations = state.get("citations") or []
     citations = [Citation.model_validate(c) for c in raw_citations]
@@ -130,7 +113,21 @@ def synthesize_node(state: AgentState) -> dict:
     # Trim history window to last 12 messages for predictable token usage.
     prompt_messages = [SystemMessage(content=system_prompt), *conversation[-12:]]
 
-    reply = llm.invoke(prompt_messages)
-    answer_text, follow_ups = _extract_follow_ups(str(reply.content))
-    ai_message = AIMessage(content=answer_text)
-    return {"messages": [ai_message], "follow_up_questions": follow_ups}
+    answer_text = ""
+    follow_ups: list[str] = []
+
+    if hasattr(llm, "with_structured_output"):
+        try:
+            structured_llm = llm.with_structured_output(SynthesizedResponse)
+            structured = structured_llm.invoke(prompt_messages)
+            validated = SynthesizedResponse.model_validate(structured)
+            answer_text = validated.answer
+            follow_ups = [q.strip() for q in validated.follow_up_questions if q.strip()][:3]
+        except Exception as exc:
+            logger.warning("Structured synthesis failed, falling back to plain invoke: %s", exc)
+
+    if not answer_text:
+        reply = llm.invoke(prompt_messages)
+        answer_text = str(reply.content)
+
+    return {"messages": [AIMessage(content=answer_text)], "follow_up_questions": follow_ups}

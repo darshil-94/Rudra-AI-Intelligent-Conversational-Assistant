@@ -45,6 +45,17 @@ class ChatRequest(BaseModel):
     )
 
 
+class SynthesizedResponse(BaseModel):
+    """Structured synthesizer output with Markdown answer and follow-up questions."""
+
+    answer: str = Field(..., min_length=1, description="Concise Markdown answer.")
+    follow_up_questions: list[str] = Field(
+        default_factory=list,
+        max_length=3,
+        description="3 concise, relevant follow-up questions the user can ask next.",
+    )
+
+
 class AssistantResponse(BaseModel):
     """Structured Perplexity-style assistant response."""
 
