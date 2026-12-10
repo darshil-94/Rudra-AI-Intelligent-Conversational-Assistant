@@ -56,7 +56,11 @@ def query_planner_node(state: AgentState) -> dict:
         logger.warning("Planner invocation failed, defaulting to search: %s", exc)
         plan = SearchPlan(needs_search=True, search_queries=[user_query])
 
-    queries = plan.search_queries[:2] if plan.needs_search else []
+    queries = (
+        list(dict.fromkeys(q.strip() for q in plan.search_queries if q.strip()))[:3]
+        if plan.needs_search
+        else []
+    )
     if plan.needs_search and not queries:
         queries = [user_query]
 

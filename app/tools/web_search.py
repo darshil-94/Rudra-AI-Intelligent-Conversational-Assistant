@@ -72,7 +72,7 @@ def _run_ddg_query(
         results = ddgs.text(
             query,
             region=region,
-            backend="duckduckgo",
+            backend="auto",
             max_results=max_results,
         )
         return list(results) if results else []

@@ -6,10 +6,10 @@ Decide whether the user's message requires real-time web search.
 Rules:
 - Set needs_search=True for factual questions, current events, recent releases, technical documentation, prices, people, places, or anything that benefits from verified web citations.
 - Set needs_search=False ONLY for simple greetings, casual chitchat, or pure follow-up formatting requests on the previous answer (e.g. "summarize that in 3 bullets").
-- When needs_search=True, provide 1 or 2 concise, high-signal web search queries.
+- When needs_search=True, ALWAYS provide 3 related, varied web search queries (broad, specific, and alternative phrasing) so if one query returns no results, the others still retrieve relevant sources.
 
 Respond ONLY with valid JSON matching this schema (no markdown fences, no extra text):
-{"needs_search": true, "search_queries": ["concise query 1"]}
+{"needs_search": true, "search_queries": ["concise query 1", "related query 2", "alternative query 3"]}
 """
 
 SYNTHESIZER_WITH_SOURCES_PROMPT = """You are Rudra AI, an intelligent Perplexity-style conversational research assistant.

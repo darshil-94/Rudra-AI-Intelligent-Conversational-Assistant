@@ -30,11 +30,11 @@ def test_citation_and_assistant_response():
 
 
 def test_search_plan_max_queries():
-    plan = SearchPlan(needs_search=True, search_queries=["q1", "q2"])
-    assert len(plan.search_queries) == 2
+    plan = SearchPlan(needs_search=True, search_queries=["q1", "q2", "q3"])
+    assert len(plan.search_queries) == 3
 
     with pytest.raises(ValidationError):
-        SearchPlan(needs_search=True, search_queries=["q1", "q2", "q3"])
+        SearchPlan(needs_search=True, search_queries=["q1", "q2", "q3", "q4"])
 
 
 def test_vercel_sqlite_path_resolution(monkeypatch):

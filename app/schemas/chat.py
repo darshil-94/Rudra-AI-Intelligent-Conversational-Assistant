@@ -23,8 +23,8 @@ class SearchPlan(BaseModel):
     )
     search_queries: list[str] = Field(
         default_factory=list,
-        max_length=2,
-        description="1-2 concise web search queries if needs_search is True.",
+        max_length=3,
+        description="3 concise, related web search queries if needs_search is True.",
     )
 
 
