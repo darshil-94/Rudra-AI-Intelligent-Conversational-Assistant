@@ -15,6 +15,7 @@ from app.prompts.system_prompts import (
     SYNTHESIZER_WITH_SOURCES_PROMPT,
 )
 from app.schemas.chat import Citation, SearchPlan, SynthesizedResponse
+from app.services.guardrails import SAFE_REFUSAL_FOLLOWUPS, check_user_guardrails
 from app.services.llm_service import get_nvidia_llm
 from app.tools.web_search import format_citations_for_prompt, search_web_sources
 
@@ -42,6 +43,17 @@ def _parse_planner_fallback(raw_text: str, user_query: str) -> SearchPlan:
 def query_planner_node(state: AgentState) -> dict:
     """Determine if web search is needed and generate search queries."""
     user_query = _latest_user_text(state["messages"])
+    guardrail = check_user_guardrails(user_query)
+    if not guardrail.allowed:
+        logger.info("Guardrail blocked query category=%s", guardrail.category)
+        return {
+            "needs_search": False,
+            "search_queries": [],
+            "citations": [],
+            "used_web_search": False,
+            "blocked_reason": guardrail.refusal_message,
+        }
+
     llm = get_nvidia_llm()
 
     planner_messages = [
@@ -70,6 +82,7 @@ def query_planner_node(state: AgentState) -> dict:
         "search_queries": queries,
         "citations": [],
         "used_web_search": False,
+        "blocked_reason": "",
     }
 
 
@@ -94,6 +107,13 @@ def web_search_node(state: AgentState) -> dict:
 
 def synthesize_node(state: AgentState) -> dict:
     """Generate grounded, citation-rich Markdown response and follow-ups via structured output."""
+    blocked_reason = state.get("blocked_reason") or ""
+    if blocked_reason:
+        return {
+            "messages": [AIMessage(content=blocked_reason)],
+            "follow_up_questions": list(SAFE_REFUSAL_FOLLOWUPS),
+        }
+
     llm = get_nvidia_llm()
     raw_citations = state.get("citations") or []
     citations = [Citation.model_validate(c) for c in raw_citations]
