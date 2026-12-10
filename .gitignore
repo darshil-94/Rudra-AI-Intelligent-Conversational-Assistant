@@ -1,8 +1,9 @@
 .env
-
-env/
-
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+data/
 *.sqlite
-*.sqlite-shm
-*.sqlite-wal
-*.pyc
+*.db
+.vercel/

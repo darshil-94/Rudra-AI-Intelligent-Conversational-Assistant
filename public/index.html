@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rudra — Intelligent Conversational Assistant</title>
+  <link rel="icon" type="image/svg+xml" href="/static/rudra-icon.svg" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <main class="page-shell">
+    <section class="hero">
+      <div class="hero-brand">
+        <img class="hero-icon" src="/static/rudra-icon.svg" alt="Rudra icon" width="44" height="44" />
+        <span class="hero-pill">Intelligent Conversational Assistant</span>
+      </div>
+      <h1>Rudra</h1>
+      <p class="hero-subtitle">
+        Rudra is a research-focused conversational assistant built to answer questions with
+        clarity, accuracy, and verifiable sources. Instead of relying solely on static
+        knowledge, it actively searches the web when fresh information is needed, organizes
+        what it finds into structured answers, and remembers your conversation so you can
+        explore topics naturally across multiple follow-ups.
+      </p>
+      <div class="hero-actions">
+        <button id="backdrop-open-btn" class="hero-cta" type="button">
+          Open Assistant
+        </button>
+      </div>
+    </section>
+
+    <section class="info-section" aria-labelledby="what-heading">
+      <h2 id="what-heading">What Rudra Can Do</h2>
+      <ul class="point-list">
+        <li>
+          <strong>Live Multi-Angle Web Research:</strong> Automatically searches multiple related query variations when a question depends on current events, recent releases, technical documentation, or real-world facts.
+        </li>
+        <li>
+          <strong>Citation-Backed Answers:</strong> Grounds factual statements with numbered inline citations like <code>[1]</code> and <code>[2]</code>, paired with clickable source pills so you can verify every claim directly.
+        </li>
+        <li>
+          <strong>Smart Query Routing:</strong> Distinguishes between casual conversation, follow-up formatting requests, and questions that genuinely require live web lookup—avoiding unnecessary delays.
+        </li>
+        <li>
+          <strong>Context-Aware Conversation Memory:</strong> Maintains thread history across turns so you can ask follow-up questions, request comparisons, or ask for shorter summaries without repeating yourself.
+        </li>
+        <li>
+          <strong>Clean, Readable Formatting:</strong> Presents responses with clear paragraphs, bullet points, bold highlights, and inline code blocks tailored for quick scanning.
+        </li>
+      </ul>
+    </section>
+
+    <section class="info-section" aria-labelledby="how-heading">
+      <h2 id="how-heading">How It Works</h2>
+      <ol class="step-list">
+        <li>
+          <strong>Understands Your Intent:</strong> Each message is evaluated in context to decide whether it can be answered directly or needs real-time web research.
+        </li>
+        <li>
+          <strong>Generates Related Search Queries:</strong> When web context is needed, Rudra formulates up to three complementary search queries—covering broad, specific, and alternative phrasings.
+        </li>
+        <li>
+          <strong>Retrieves &amp; Deduplicates Sources:</strong> Results are gathered, filtered to remove duplicate URLs, and indexed into clean numbered references.
+        </li>
+        <li>
+          <strong>Synthesizes a Grounded Response:</strong> Rudra writes a concise, well-structured answer anchored to the retrieved sources, attaching clickable citations at the end of supported claims.
+        </li>
+      </ol>
+    </section>
+
+    <section class="info-section" aria-labelledby="use-cases-heading">
+      <h2 id="use-cases-heading">Ideal For</h2>
+      <ul class="point-list">
+        <li>
+          <strong>Technical Comparisons:</strong> Quickly compare frameworks, tools, or architectural trade-offs with up-to-date references.
+        </li>
+        <li>
+          <strong>Fast Fact-Checking:</strong> Get concise summaries backed by direct links to primary documentation and articles.
+        </li>
+        <li>
+          <strong>Interactive Exploration:</strong> Start with a broad question and narrow down step by step within the same thread.
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <button
+    id="widget-launcher"
+    class="widget-launcher is-hidden"
+    type="button"
+    aria-label="Open Rudra Assistant"
+    aria-expanded="true"
+  >
+    <img class="launcher-icon" src="/static/rudra-icon.svg" alt="" width="22" height="22" />
+    <span class="launcher-label">Ask Rudra</span>
+  </button>
+
+  <section
+    id="rudra-widget"
+    class="widget-shell is-open"
+    role="dialog"
+    aria-label="Rudra — Intelligent Conversational Assistant"
+  >
+    <header class="widget-header">
+      <div class="widget-brand">
+        <div class="widget-avatar-wrap">
+          <img class="widget-avatar" src="/static/rudra-icon.svg" alt="Rudra" width="32" height="32" />
+          <span id="status-dot" class="status-dot" title="Checking status..."></span>
+        </div>
+        <div class="widget-title-group">
+          <h2>Rudra</h2>
+          <span id="status-text" class="widget-subtitle">Intelligent Conversational Assistant</span>
+        </div>
+      </div>
+      <div class="widget-actions">
+        <button id="new-thread-btn" class="icon-btn" type="button" title="New thread">
+          + New
+        </button>
+        <button
+          id="close-widget-btn"
+          class="icon-btn icon-only"
+          type="button"
+          title="Minimize widget"
+          aria-label="Minimize widget"
+        >
+          &minus;
+        </button>
+      </div>
+    </header>
+
+    <div id="chat-container" class="widget-body">
+      <div id="empty-state" class="empty-state">
+        <div class="empty-badge">Real-time Research &amp; Citations</div>
+        <h3>How can I help?</h3>
+        <p>Ask anything for concise, source-grounded answers.</p>
+        <div class="suggestions">
+          <button class="suggestion-chip" type="button">Summarize recent AI agent trends</button>
+          <button class="suggestion-chip" type="button">Compare FastAPI vs Flask for APIs</button>
+          <button class="suggestion-chip" type="button">How does retrieval-augmented generation work?</button>
+        </div>
+      </div>
+      <div id="messages-list" class="messages-list"></div>
+    </div>
+
+    <footer class="widget-footer">
+      <form id="chat-form" class="composer">
+        <input
+          id="query-input"
+          type="text"
+          placeholder="Ask Rudra anything..."
+          autocomplete="off"
+          required
+        />
+        <button id="send-btn" class="send-btn" type="submit" aria-label="Send message">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+        </button>
+      </form>
+    </footer>
+  </section>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
