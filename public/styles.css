@@ -93,56 +93,73 @@ body {
 }
 
 .info-section {
-  margin-top: 36px;
+  margin-top: 34px;
+  max-width: 640px;
 }
 
 .info-section h2 {
-  font-size: 1.15rem;
+  font-size: 1.12rem;
   font-weight: 700;
   color: var(--text);
-  margin-bottom: 14px;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
 }
 
-.info-grid,
-.steps-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
+.point-list,
+.step-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
-.info-card,
-.step-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 18px;
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
-}
-
-.info-card h3,
-.step-card h3 {
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: var(--text);
-  margin-bottom: 6px;
-}
-
-.info-card p,
-.step-card p {
-  font-size: 0.85rem;
+.point-list li,
+.step-list li {
+  position: relative;
+  padding-left: 22px;
+  font-size: 0.94rem;
   color: var(--muted);
-  line-height: 1.5;
+  line-height: 1.6;
 }
 
-.step-num {
-  display: inline-block;
-  font-size: 0.72rem;
+.point-list li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 9px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.step-list {
+  counter-reset: step-counter;
+}
+
+.step-list li {
+  counter-increment: step-counter;
+  padding-left: 32px;
+}
+
+.step-list li::before {
+  content: counter(step-counter, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  top: 2px;
+  font-size: 0.78rem;
   font-weight: 700;
   color: var(--accent);
   background: var(--accent-dim);
-  padding: 2px 8px;
-  border-radius: 999px;
-  margin-bottom: 8px;
+  padding: 1px 6px;
+  border-radius: 6px;
+}
+
+.point-list strong,
+.step-list strong {
+  color: var(--text);
+  font-weight: 650;
 }
 
 /* Floating launcher pill */
@@ -620,13 +637,6 @@ body {
   color: var(--subtle);
   margin-top: 6px;
   padding: 0 2px;
-}
-
-@media (max-width: 760px) {
-  .info-grid,
-  .steps-grid {
-    grid-template-columns: 1fr;
-  }
 }
 
 @media (max-width: 480px) {
