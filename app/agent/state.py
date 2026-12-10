@@ -13,3 +13,4 @@ class AgentState(TypedDict):
     search_queries: list[str]
     citations: list[dict]
     used_web_search: bool
+    follow_up_questions: list[str]

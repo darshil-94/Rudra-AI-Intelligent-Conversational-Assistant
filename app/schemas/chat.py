@@ -53,6 +53,7 @@ class AssistantResponse(BaseModel):
     citations: list[Citation] = Field(default_factory=list)
     search_queries: list[str] = Field(default_factory=list)
     used_web_search: bool = False
+    follow_up_questions: list[str] = Field(default_factory=list, max_length=3)
 
 
 class ThreadMessage(BaseModel):

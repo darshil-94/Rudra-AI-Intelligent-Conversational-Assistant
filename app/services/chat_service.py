@@ -50,6 +50,7 @@ class ChatService:
             citations=citations,
             search_queries=result.get("search_queries") or [],
             used_web_search=bool(result.get("used_web_search", False)),
+            follow_up_questions=result.get("follow_up_questions") or [],
         )
 
     def get_thread_history(self, thread_id: str) -> ThreadHistoryResponse:

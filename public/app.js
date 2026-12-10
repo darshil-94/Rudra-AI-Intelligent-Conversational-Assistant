@@ -130,6 +130,25 @@ function renderAssistantMessage(card, data) {
     sourcesHtml = `<div class="sources-row">${pills}</div>`;
   }
 
+  let followUpsHtml = "";
+  if (data.follow_up_questions && data.follow_up_questions.length > 0) {
+    const chips = data.follow_up_questions
+      .slice(0, 3)
+      .map(
+        (q) => `
+        <button class="followup-chip" type="button" data-question="${escapeHtml(q)}">
+          <span class="followup-arrow" aria-hidden="true">&rarr;</span>
+          <span>${escapeHtml(q)}</span>
+        </button>`
+      )
+      .join("");
+    followUpsHtml = `
+      <div class="followups-wrap">
+        <div class="followups-label">Related questions</div>
+        <div class="followups-list">${chips}</div>
+      </div>`;
+  }
+
   card.innerHTML = `
     <div class="msg-meta">
       <span class="msg-role">Rudra</span>
@@ -137,7 +156,16 @@ function renderAssistantMessage(card, data) {
     </div>
     ${sourcesHtml}
     <div class="answer-body">${formatAnswer(data.answer, data.citations)}</div>
+    ${followUpsHtml}
   `;
+
+  card.querySelectorAll(".followup-chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      const q = chip.dataset.question || "";
+      if (q) sendQuery(q);
+    });
+  });
+
   card.scrollIntoView({ behavior: "smooth", block: "end" });
 }
 

@@ -569,6 +569,56 @@ body {
   margin: 0 1px;
 }
 
+/* Clickable follow-up suggestions */
+.followups-wrap {
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid var(--border);
+}
+
+.followups-label {
+  font-size: 0.67rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--subtle);
+  margin-bottom: 6px;
+}
+
+.followups-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.followup-chip {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  text-align: left;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 6px 9px;
+  font-size: 0.76rem;
+  line-height: 1.35;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.followup-chip:hover {
+  border-color: var(--accent);
+  background: #e0f2fe;
+}
+
+.followup-arrow {
+  color: var(--accent);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
 /* Typing indicator */
 .typing-row {
   display: inline-flex;

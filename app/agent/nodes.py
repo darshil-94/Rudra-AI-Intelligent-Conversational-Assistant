@@ -92,6 +92,23 @@ def web_search_node(state: AgentState) -> dict:
     }
 
 
+def _extract_follow_ups(raw_text: str) -> tuple[str, list[str]]:
+    """Split optional ---FOLLOW_UPS--- section from the synthesized Markdown answer."""
+    parts = re.split(r"\n?---FOLLOW_UPS---\s*\n?", raw_text, maxsplit=1, flags=re.IGNORECASE)
+    answer = parts[0].strip()
+    if len(parts) < 2:
+        return answer, []
+
+    questions: list[str] = []
+    for line in parts[1].splitlines():
+        cleaned = re.sub(r"^[-*\d.)\s]+", "", line).strip()
+        if cleaned:
+            questions.append(cleaned)
+        if len(questions) >= 3:
+            break
+    return answer, questions
+
+
 def synthesize_node(state: AgentState) -> dict:
     """Generate grounded, citation-rich Markdown response using ChatNVIDIA."""
     llm = get_nvidia_llm()
@@ -114,5 +131,6 @@ def synthesize_node(state: AgentState) -> dict:
     prompt_messages = [SystemMessage(content=system_prompt), *conversation[-12:]]
 
     reply = llm.invoke(prompt_messages)
-    ai_message = AIMessage(content=str(reply.content))
-    return {"messages": [ai_message]}
+    answer_text, follow_ups = _extract_follow_ups(str(reply.content))
+    ai_message = AIMessage(content=answer_text)
+    return {"messages": [ai_message], "follow_up_questions": follow_ups}
