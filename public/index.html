@@ -3,52 +3,98 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rudra AI — Perplexity-Style Research Assistant</title>
+  <title>Rudra AI — Assistant Widget</title>
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
-  <div class="app-shell">
-    <header class="topbar">
-      <div class="brand">
-        <span class="brand-dot"></span>
-        <h1>Rudra AI</h1>
-        <span class="badge">LangGraph + NVIDIA + Web Search</span>
+  <main class="page-backdrop">
+    <div class="backdrop-card">
+      <div class="backdrop-pill">LangGraph • NVIDIA • DuckDuckGo</div>
+      <h1>Rudra AI</h1>
+      <p>Citation-backed conversational assistant widget.</p>
+      <button id="backdrop-open-btn" class="backdrop-cta" type="button">
+        Open Assistant
+      </button>
+    </div>
+  </main>
+
+  <button
+    id="widget-launcher"
+    class="widget-launcher is-hidden"
+    type="button"
+    aria-label="Open Rudra AI Assistant"
+    aria-expanded="true"
+  >
+    <span class="launcher-dot" aria-hidden="true"></span>
+    <span class="launcher-label">Ask Rudra</span>
+  </button>
+
+  <section
+    id="rudra-widget"
+    class="widget-shell is-open"
+    role="dialog"
+    aria-label="Rudra AI Assistant"
+  >
+    <header class="widget-header">
+      <div class="widget-brand">
+        <span id="status-dot" class="status-dot" title="Checking status..."></span>
+        <div class="widget-title-group">
+          <h2>Rudra AI</h2>
+          <span id="status-text" class="widget-subtitle">Connecting...</span>
+        </div>
       </div>
-      <div class="topbar-actions">
-        <button id="new-thread-btn" class="btn-secondary" type="button">+ New Thread</button>
+      <div class="widget-actions">
+        <button id="new-thread-btn" class="icon-btn" type="button" title="New thread">
+          + New
+        </button>
+        <button
+          id="close-widget-btn"
+          class="icon-btn icon-only"
+          type="button"
+          title="Minimize widget"
+          aria-label="Minimize widget"
+        >
+          &minus;
+        </button>
       </div>
     </header>
 
-    <main id="chat-container" class="chat-container">
-      <section id="empty-state" class="empty-state">
-        <h2>Ask anything. Get citation-backed answers.</h2>
-        <p>Powered by LangGraph orchestration, LangChain NVIDIA, and real-time web search.</p>
+    <div id="chat-container" class="widget-body">
+      <div id="empty-state" class="empty-state">
+        <div class="empty-badge">Real-time Web Search + Citations</div>
+        <h3>How can I help?</h3>
+        <p>Ask anything for concise, source-grounded answers.</p>
         <div class="suggestions">
-          <button class="suggestion-chip" type="button">What are the latest LangGraph features for stateful AI agents?</button>
-          <button class="suggestion-chip" type="button">Compare FastAPI vs Flask for production AI microservices</button>
-          <button class="suggestion-chip" type="button">Explain how NVIDIA NIM accelerates LLM inference</button>
+          <button class="suggestion-chip" type="button">Latest LangGraph features for stateful agents</button>
+          <button class="suggestion-chip" type="button">FastAPI vs Flask for AI microservices</button>
+          <button class="suggestion-chip" type="button">How NVIDIA NIM accelerates inference</button>
         </div>
-      </section>
+      </div>
       <div id="messages-list" class="messages-list"></div>
-    </main>
+    </div>
 
-    <footer class="composer-wrap">
+    <footer class="widget-footer">
       <form id="chat-form" class="composer">
         <input
           id="query-input"
           type="text"
-          placeholder="Ask a question or follow up..."
+          placeholder="Ask Rudra anything..."
           autocomplete="off"
           required
         />
-        <button id="send-btn" class="btn-primary" type="submit">Ask</button>
+        <button id="send-btn" class="send-btn" type="submit" aria-label="Send message">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+        </button>
       </form>
       <div class="composer-meta">
         <span id="thread-label">Thread: default</span>
-        <span>Free DuckDuckGo Web Search • SQLite Checkpointed</span>
+        <span>Web Search • Checkpointed</span>
       </div>
     </footer>
-  </div>
+  </section>
 
   <script src="/static/app.js"></script>
 </body>
