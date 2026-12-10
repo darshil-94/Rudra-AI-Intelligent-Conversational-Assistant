@@ -43,19 +43,33 @@ class Settings(BaseSettings):
     @property
     def is_vercel(self) -> bool:
         """Return True when running inside Vercel serverless runtime."""
-        return os.getenv("VERCEL", "") == "1"
+        return bool(
+            os.getenv("VERCEL")
+            or os.getenv("VERCEL_ENV")
+            or os.getenv("AWS_LAMBDA_FUNCTION_NAME")
+        )
 
     @property
     def resolved_sqlite_path(self) -> Path:
         """Resolve writable SQLite database path for local or Vercel environments."""
-        if self.SQLITE_DB_PATH:
-            path = Path(self.SQLITE_DB_PATH)
-        elif self.is_vercel:
-            path = Path("/tmp/rudra_memory.sqlite")
+        if self.is_vercel:
+            candidate = (
+                Path(self.SQLITE_DB_PATH)
+                if self.SQLITE_DB_PATH.startswith("/tmp")
+                else Path("/tmp/rudra_memory.sqlite")
+            )
+        elif self.SQLITE_DB_PATH:
+            candidate = Path(self.SQLITE_DB_PATH)
         else:
-            path = Path("data/rudra_memory.sqlite")
-        path.parent.mkdir(parents=True, exist_ok=True)
-        return path
+            candidate = Path("data/rudra_memory.sqlite")
+
+        try:
+            candidate.parent.mkdir(parents=True, exist_ok=True)
+            return candidate
+        except OSError:
+            fallback = Path("/tmp/rudra_memory.sqlite")
+            fallback.parent.mkdir(parents=True, exist_ok=True)
+            return fallback
 
     @property
     def cors_origins_list(self) -> list[str]:
