@@ -52,3 +52,25 @@ def test_health_and_chat_endpoints():
     history = client.get("/api/threads/t1")
     assert history.status_code == 200
     assert len(history.json()["messages"]) == 2
+
+
+class _FailingChatService:
+    def process_message(self, payload):
+        raise RuntimeError("DEGRADED function cannot be invoked")
+
+    def get_thread_history(self, thread_id: str):
+        return ThreadHistoryResponse(thread_id=thread_id, messages=[])
+
+
+def test_chat_endpoint_returns_technical_fallback_on_error():
+    app = create_app()
+    app.dependency_overrides[get_chat_service] = lambda: _FailingChatService()
+    client = TestClient(app)
+
+    chat = client.post("/api/chat", json={"thread_id": "t-err", "message": "Hello?"})
+    assert chat.status_code == 200
+    body = chat.json()
+    assert body["thread_id"] == "t-err"
+    assert "darshilpatel.ds9472@gmail.com" in body["answer"]
+    assert body["used_web_search"] is False
+    assert body["citations"] == []

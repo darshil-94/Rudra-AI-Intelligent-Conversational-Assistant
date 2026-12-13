@@ -198,7 +198,7 @@ async function sendQuery(queryText) {
     loadingCard.classList.add("is-error");
     loadingCard.innerHTML = `
       <div class="msg-meta"><span class="msg-role">Rudra</span></div>
-      <div class="answer-body"><p>Error: ${escapeHtml(err.message)}</p></div>
+      <div class="answer-body"><p>I am having some technical issue right now. You can directly contact <a href="mailto:darshilpatel.ds9472@gmail.com">darshilpatel.ds9472@gmail.com</a> if you have any query.</p></div>
     `;
   } finally {
     sendBtn.disabled = false;

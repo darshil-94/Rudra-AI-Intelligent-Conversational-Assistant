@@ -112,3 +112,23 @@ def test_graph_structured_output_follow_ups(monkeypatch):
 
     assert result["messages"][-1].content == "Here is a clear answer."
     assert result["follow_up_questions"] == ["Q1?", "Q2?", "Q3?"]
+
+
+class _FailingLLM:
+    def invoke(self, messages):
+        raise RuntimeError("[400] Bad Request: DEGRADED function cannot be invoked")
+
+
+def test_graph_returns_fallback_when_llm_degraded(monkeypatch):
+    monkeypatch.setattr(nodes, "get_nvidia_llm", lambda: _FailingLLM())
+    monkeypatch.setattr(nodes, "search_web_sources", lambda queries: [])
+
+    conn = sqlite3.connect(":memory:", check_same_thread=False)
+    compiled = graph_module.build_rudra_graph(checkpointer=SqliteSaver(conn))
+    config = {"configurable": {"thread_id": "test-thread-degraded"}}
+
+    result = compiled.invoke({"messages": [HumanMessage(content="Explain AI")]}, config=config)
+
+    assert "darshilpatel.ds9472@gmail.com" in result["messages"][-1].content
+    assert result["used_web_search"] is False
+    assert result["citations"] == []

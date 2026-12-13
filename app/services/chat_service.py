@@ -5,6 +5,7 @@ from __future__ import annotations
 from langchain_core.messages import HumanMessage
 
 from app.agent.graph import get_rudra_graph
+from app.core.config import get_settings
 from app.core.logging import logger
 from app.schemas.chat import (
     AssistantResponse,
@@ -33,10 +34,21 @@ class ChatService:
         config = {"configurable": {"thread_id": payload.thread_id}}
         logger.info("Processing chat message for thread_id=%s", payload.thread_id)
 
-        result = self.graph.invoke(
-            {"messages": [HumanMessage(content=payload.message)]},
-            config=config,
-        )
+        try:
+            result = self.graph.invoke(
+                {"messages": [HumanMessage(content=payload.message)]},
+                config=config,
+            )
+        except Exception as exc:
+            logger.exception("Chat processing failed for thread_id=%s: %s", payload.thread_id, exc)
+            return AssistantResponse(
+                thread_id=payload.thread_id,
+                answer=get_settings().resolved_fallback_message,
+                citations=[],
+                search_queries=[],
+                used_web_search=False,
+                follow_up_questions=[],
+            )
 
         messages = result.get("messages") or []
         answer_text = str(messages[-1].content) if messages else "I could not generate a response."
