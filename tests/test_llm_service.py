@@ -13,6 +13,7 @@ def test_fetch_live_chat_models_filters_non_chat(monkeypatch):
     fake_models = [
         SimpleNamespace(id="nvidia/nv-embedqa-e5-v5", model_type="embedding"),
         SimpleNamespace(id="nvidia/neva-22b", model_type="vlm"),
+        SimpleNamespace(id="utter-project/eurollm-9b-instruct", model_type="chat"),
         SimpleNamespace(id="meta/llama-3.3-70b-instruct", model_type="chat"),
         SimpleNamespace(id="qwen/qwen2.5-72b-instruct", model_type="chat"),
     ]
@@ -23,7 +24,11 @@ def test_fetch_live_chat_models_filters_non_chat(monkeypatch):
     )
 
     models = llm_service.fetch_live_chat_models("test-key")
-    assert models == ("meta/llama-3.3-70b-instruct", "qwen/qwen2.5-72b-instruct")
+    assert models == (
+        "meta/llama-3.3-70b-instruct",
+        "qwen/qwen2.5-72b-instruct",
+        "utter-project/eurollm-9b-instruct",
+    )
 
 
 def test_invoke_llm_switches_to_next_live_chat_model_on_400(monkeypatch):

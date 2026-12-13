@@ -11,6 +11,15 @@ from app.core.logging import logger
 
 _active_model: str | None = None
 
+_PREFERRED_CHAT_PREFIXES = (
+    "meta/llama-3.3",
+    "meta/llama-3.1",
+    "qwen/qwen2.5",
+    "mistralai/mistral-large",
+    "google/gemma",
+    "deepseek-ai/",
+)
+
 
 class LLMConfigurationError(RuntimeError):
     """Raised when NVIDIA API credentials are missing or invalid."""
@@ -24,20 +33,36 @@ def set_active_nvidia_model(model: str | None) -> None:
 
 @lru_cache(maxsize=4)
 def fetch_live_chat_models(api_key: str) -> tuple[str, ...]:
-    """Fetch live NVIDIA models via LangChain and return chat model IDs."""
+    """Fetch live NVIDIA models via LangChain and prioritize supported chat models."""
     try:
         available_models = ChatNVIDIA.get_available_models(api_key=api_key)
     except Exception as exc:
         logger.warning("Failed to fetch live NVIDIA models: %s", exc)
         return ()
 
-    models: list[str] = []
+    preferred: list[str] = []
+    structured_capable: list[str] = []
+    others: list[str] = []
+
     for model in available_models:
-        if getattr(model, "model_type", None) == "chat" and getattr(model, "id", None):
-            model_id = str(model.id).strip()
-            if model_id and model_id not in models:
-                models.append(model_id)
-    return tuple(models)
+        if getattr(model, "model_type", None) != "chat" or not getattr(model, "id", None):
+            continue
+        model_id = str(model.id).strip()
+        if not model_id:
+            continue
+
+        lowered = model_id.lower()
+        if any(lowered.startswith(prefix) for prefix in _PREFERRED_CHAT_PREFIXES):
+            if model_id not in preferred:
+                preferred.append(model_id)
+        elif getattr(model, "supports_structured_output", False) or getattr(model, "supports_tools", False):
+            if model_id not in structured_capable:
+                structured_capable.append(model_id)
+        else:
+            if model_id not in others:
+                others.append(model_id)
+
+    return tuple(preferred + structured_capable + others)
 
 
 def get_candidate_chat_models() -> list[str]:
@@ -49,7 +74,7 @@ def get_candidate_chat_models() -> list[str]:
         candidates.append(_active_model)
 
     if settings.NVIDIA_API_KEY:
-        for model_id in fetch_live_chat_models(settings.NVIDIA_API_KEY)[:5]:
+        for model_id in fetch_live_chat_models(settings.NVIDIA_API_KEY)[:12]:
             if model_id not in candidates:
                 candidates.append(model_id)
 
