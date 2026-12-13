@@ -38,22 +38,23 @@ def health_check(settings: Settings = Depends(get_settings)) -> HealthResponse:
 def chat(
     request: ChatRequest,
     service: ChatService = Depends(get_chat_service),
+    settings: Settings = Depends(get_settings),
 ) -> AssistantResponse:
     """Process a user query with real-time web search and inline citations."""
     try:
         return service.process_message(request)
     except LLMConfigurationError as exc:
         logger.error("Configuration error: %s", exc)
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail=str(exc),
-        ) from exc
+        return AssistantResponse(
+            thread_id=request.thread_id,
+            answer=settings.resolved_fallback_message,
+        )
     except Exception as exc:
         logger.exception("Unhandled error in /api/chat: %s", exc)
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Failed to process your request. Please try again.",
-        ) from exc
+        return AssistantResponse(
+            thread_id=request.thread_id,
+            answer=settings.resolved_fallback_message,
+        )
 
 
 @router.get(

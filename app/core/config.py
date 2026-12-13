@@ -40,6 +40,20 @@ class Settings(BaseSettings):
     # CORS
     ALLOWED_ORIGINS: str = "*"
 
+    # Support / Fallback
+    SUPPORT_EMAIL: str = "darshilpatel.ds9472@gmail.com"
+    TECHNICAL_FALLBACK_MESSAGE: str = ""
+
+    @property
+    def resolved_fallback_message(self) -> str:
+        """Return configured technical fallback message with support contact email."""
+        if self.TECHNICAL_FALLBACK_MESSAGE.strip():
+            return self.TECHNICAL_FALLBACK_MESSAGE.strip()
+        return (
+            "I am having some technical issue right now. "
+            f"You can directly contact {self.SUPPORT_EMAIL} if you have any query."
+        )
+
     @property
     def is_vercel(self) -> bool:
         """Return True when running inside Vercel serverless runtime."""

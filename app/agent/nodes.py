@@ -8,6 +8,7 @@ import re
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 
 from app.agent.state import AgentState
+from app.core.config import get_settings
 from app.core.logging import logger
 from app.prompts.system_prompts import (
     PLANNER_SYSTEM_PROMPT,
@@ -127,7 +128,16 @@ def synthesize_node(state: AgentState) -> dict:
             logger.warning("Structured synthesis failed, falling back to plain invoke: %s", exc)
 
     if not answer_text:
-        reply = llm.invoke(prompt_messages)
-        answer_text = str(reply.content)
+        try:
+            reply = llm.invoke(prompt_messages)
+            answer_text = str(reply.content)
+        except Exception as exc:
+            logger.error("Synthesis invocation failed, returning technical fallback: %s", exc)
+            return {
+                "messages": [AIMessage(content=get_settings().resolved_fallback_message)],
+                "citations": [],
+                "used_web_search": False,
+                "follow_up_questions": [],
+            }
 
     return {"messages": [AIMessage(content=answer_text)], "follow_up_questions": follow_ups}
