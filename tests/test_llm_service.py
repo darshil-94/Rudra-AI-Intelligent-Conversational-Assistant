@@ -13,9 +13,12 @@ def test_fetch_live_chat_models_filters_non_chat(monkeypatch):
     fake_models = [
         SimpleNamespace(id="nvidia/nv-embedqa-e5-v5", model_type="embedding"),
         SimpleNamespace(id="nvidia/neva-22b", model_type="vlm"),
-        SimpleNamespace(id="utter-project/eurollm-9b-instruct", model_type="chat"),
+        SimpleNamespace(id="meta/llama-3.1-70b-instruct", model_type="chat"),
+        SimpleNamespace(id="qwen/qwen2.5-coder-32b-instruct", model_type="chat"),
+        SimpleNamespace(id="ibm/granite-3.0-8b-instruct", model_type="chat"),
+        SimpleNamespace(id="nvidia/nemotron-3.5-bolt-e4b", model_type="chat"),
         SimpleNamespace(id="meta/llama-3.3-70b-instruct", model_type="chat"),
-        SimpleNamespace(id="qwen/qwen2.5-72b-instruct", model_type="chat"),
+        SimpleNamespace(id="mistralai/mistral-large-2-instruct", model_type="chat"),
     ]
     monkeypatch.setattr(
         llm_service.ChatNVIDIA,
@@ -26,8 +29,7 @@ def test_fetch_live_chat_models_filters_non_chat(monkeypatch):
     models = llm_service.fetch_live_chat_models("test-key")
     assert models == (
         "meta/llama-3.3-70b-instruct",
-        "qwen/qwen2.5-72b-instruct",
-        "utter-project/eurollm-9b-instruct",
+        "mistralai/mistral-large-2-instruct",
     )
 
 

@@ -13,11 +13,22 @@ _active_model: str | None = None
 
 _PREFERRED_CHAT_PREFIXES = (
     "meta/llama-3.3",
-    "meta/llama-3.1",
-    "qwen/qwen2.5",
+    "meta/llama-4",
     "mistralai/mistral-large",
-    "google/gemma",
+    "google/gemma-3",
     "deepseek-ai/",
+)
+
+_EXCLUDED_CHAT_KEYWORDS = (
+    "llama-3.1",
+    "qwen2.5-coder",
+    "glm-5.1",
+    "nemotron-3.5-bolt",
+    "granite",
+    "marin",
+    "colosseum",
+    "eurollm",
+    "mamba-codestral",
 )
 
 
@@ -33,7 +44,7 @@ def set_active_nvidia_model(model: str | None) -> None:
 
 @lru_cache(maxsize=4)
 def fetch_live_chat_models(api_key: str) -> tuple[str, ...]:
-    """Fetch live NVIDIA models via LangChain and prioritize supported chat models."""
+    """Fetch live NVIDIA models via LangChain, skipping retired/broken models."""
     try:
         available_models = ChatNVIDIA.get_available_models(api_key=api_key)
     except Exception as exc:
@@ -52,6 +63,9 @@ def fetch_live_chat_models(api_key: str) -> tuple[str, ...]:
             continue
 
         lowered = model_id.lower()
+        if any(keyword in lowered for keyword in _EXCLUDED_CHAT_KEYWORDS):
+            continue
+
         if any(lowered.startswith(prefix) for prefix in _PREFERRED_CHAT_PREFIXES):
             if model_id not in preferred:
                 preferred.append(model_id)

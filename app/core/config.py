@@ -23,7 +23,7 @@ class Settings(BaseSettings):
 
     # NVIDIA NIM / LangChain NVIDIA
     NVIDIA_API_KEY: str = ""
-    NVIDIA_MODEL: str = "nvidia/nemotron-3.5-bolt-e4b"
+    NVIDIA_MODEL: str = "meta/llama-3.3-70b-instruct"
     LLM_TEMPERATURE: float = 0.2
     LLM_MAX_TOKENS: int = 1536
     LLM_TIMEOUT_SECONDS: int = 30
